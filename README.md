@@ -1,138 +1,79 @@
-# NOdeSweep: Node Modules Management Tool
+# NOdeSweep
 
-NOdeSweep is a comprehensive tool for scanning, analyzing, and managing `node_modules` directories across your projects. It helps you reclaim disk space, identify duplicate dependencies, and optimize your JavaScript/TypeScript projects.
+A personal backend project for inspecting and managing `node_modules` storage across Node.js projects, built with NestJS, TypeScript, TypeORM and SQLite.
 
-## Features
+## Branch and status
 
-- **Storage Analysis**: Scan file system for node_modules folders and analyze disk usage
-- **Project Management**: Auto-detect projects with package.json files
-- **Cleanup Tools**: Safely remove unused or outdated node_modules directories
-- **Dependency Analysis**: Identify duplicated dependencies and heavy packages
-- **Optimization Suggestions**: Get actionable insights to reduce dependency bloat
+**The backend implementation is on `dev`.** The `main` source currently retains the initial NestJS scaffold. The implemented source modules below have been reviewed; the application has not been built or exercised as part of this documentation update. A React frontend and further revamp work are planned.
 
-## Tech Stack
+## Implemented source modules
 
-- **Backend**: NestJS with TypeScript
-- **Database**: SQLite (easily upgradable to PostgreSQL/MySQL)
-- **Frontend**: React (to be implemented)
+- **Scanner:** finds `node_modules` folders, calculates directory sizes, reads filesystem timestamps and records package metadata and dependencies.
+- **Projects:** CRUD operations, discovery via `package.json`, project scans and persisted scan summaries.
+- **Analysis:** code for dependency-version comparisons, heavy-dependency summaries, import-pattern checks for potentially unused packages, a direct dependency tree and optimisation suggestions.
+- **Cleanup:** persisted jobs/results, `all`, `specific`, `unused` and `older-than` strategies, plus a `dryRun` option.
+- **Dashboard API:** project/storage totals, recent jobs, heaviest projects and aggregated dependency summaries.
+- **API documentation:** Swagger configured at `/api-docs`.
 
-## Getting Started
+## Local setup
 
-### Prerequisites
-
-- Node.js (v16+)
-- npm or yarn
-
-### Installation
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/yourusername/nodesweep.git
-   cd nodesweep
-   ```
-
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Create a `.env` file in the root directory:
-   ```
-   PORT=3000
-   DATABASE_FILE=nodesweep.db
-   ```
-
-4. Build the project:
-   ```bash
-   npm run build
-   ```
-
-### Running the Application
-
-Start the development server:
-```bash
-npm run start:dev
+```sh
+git clone --branch dev https://github.com/prathibha97/NOdeSweep.git
+cd NOdeSweep
+npm install
 ```
 
-The API will be available at http://localhost:3000
+Optionally create a development `.env`:
 
-## API Documentation
+```dotenv
+PORT=3000
+DATABASE_FILE=nodesweep.local.db
+```
 
-Swagger documentation is available at http://localhost:3000/api-docs when the server is running.
+`DATABASE_FILE` selects the SQLite file; the code's default is `nodesweep.db`. A separate local file avoids relying on the database committed in the repository. The configuration currently uses TypeORM schema synchronisation.
 
-### Core Endpoints
+```sh
+npm run dev
+```
 
-#### Scanner
+API: [localhost:3000](http://localhost:3000). Swagger: [localhost:3000/api-docs](http://localhost:3000/api-docs).
 
-- `POST /scanner/jobs` - Create and start a new scan job
-- `GET /scanner/jobs` - List all scan jobs
-- `GET /scanner/jobs/:id` - Get details for a specific scan job
-- `GET /scanner/results` - Get scan results, optionally filtered by job ID
+## API groups
 
-#### Projects
+| Group | Routes |
+| --- | --- |
+| Scanner | `POST /scanner/jobs`, `GET /scanner/jobs`, `GET /scanner/jobs/:id`, `GET /scanner/results` |
+| Projects | `POST /projects`, `GET /projects`, `GET /projects/:id`, `PUT /projects/:id`, `DELETE /projects/:id`, `POST /projects/:id/scan`, `POST /projects/detect` |
+| Analysis | `POST /analysis/projects/:id`, `GET /analysis/projects/:id`, `GET /analysis` |
+| Cleanup | `POST /cleanup/jobs`, `GET /cleanup/jobs`, `GET /cleanup/jobs/:id` |
+| Dashboard | `GET /api/dashboard`, `GET /api/top-heaviest-projects`, `GET /api/common-duplicated-dependencies` |
 
-- `POST /projects` - Create a new project
-- `GET /projects` - List all projects
-- `GET /projects/:id` - Get details for a specific project
-- `PUT /projects/:id` - Update a project
-- `DELETE /projects/:id` - Delete a project
-- `POST /projects/:id/scan` - Scan a specific project
-- `POST /projects/detect` - Auto-detect projects in a specified directory
+Creating scan and cleanup jobs starts their execution in the background. Creating a cleanup job can recursively delete directories. `dryRun` is optional and currently defaults to false; explicitly set it to true when evaluating cleanup. The current implementation still needs stronger path restrictions and authentication before it could be exposed as a hosted service.
 
-#### Cleanup
+## Current limitations
 
-- `POST /cleanup/jobs` - Create and start a new cleanup job
-- `GET /cleanup/jobs` - List all cleanup jobs
-- `GET /cleanup/jobs/:id` - Get details for a specific cleanup job
-
-#### Analysis
-
-- `POST /analysis/projects/:id` - Analyze a project's dependencies
-- `GET /analysis/projects/:id` - Get analysis results for a project
-- `GET /analysis` - Get all analyses
-
-#### Dashboard API
-
-- `GET /api/dashboard` - Get summary statistics for the dashboard
-- `GET /api/top-heaviest-projects` - Get the projects with the largest node_modules
-- `GET /api/common-duplicated-dependencies` - Get commonly duplicated dependencies across projects
+- There is no frontend in the inspected branch and no test files or CI workflow in its tree.
+- Dependency analysis uses import-pattern heuristics and estimated savings; results are not proof that packages are unused or that particular savings will be realised.
+- The current scan-results query does not load dependency relations, which the heavy/duplicate dependency calculations expect. That integration needs correction and tests.
+- Total project size is estimated in the project service; disk-information failure uses a dummy fallback response. These values should not be presented as validated measurements.
+- No performance, production-readiness or cleanup-safety claim is made from source inspection alone.
 
 ## Development
 
-### Project Structure
-
-```
-src/
-├── app.module.ts          # Main application module
-├── main.ts                # Entry point
-├── scanner/               # Scanner module (core scanning functionality)
-├── projects/              # Projects module (project management)
-├── cleanup/               # Cleanup module (node_modules cleanup)
-├── analysis/              # Analysis module (dependency analysis)
-└── api/                   # API module (frontend-facing endpoints)
+```sh
+npm run build
 ```
 
-### Setting Up for Development
+Jest tooling and test scripts are configured; coverage still needs to be implemented. This documentation update did not execute scans, dependency analysis or cleanup operations.
 
-1. Install development dependencies:
-   ```bash
-   npm install --save-dev @nestjs/testing jest supertest
-   ```
+## Structure
 
-2. Run tests:
-   ```bash
-   npm test
-   ```
-
-## Frontend Development (To Be Implemented)
-
-The frontend will be built with React and will provide:
-
-- Visual dashboard for storage analysis
-- Project management interface
-- Cleanup tools with confirmation dialogs
-- Dependency visualization
-- Settings for scan configurations
+- `src/scanner/` — traversal, sizes and scan records.
+- `src/projects/` — project records, discovery and scans.
+- `src/analysis/` — dependency analysis.
+- `src/cleanup/` — cleanup jobs and results.
+- `src/api/` — dashboard summaries.
+- `src/main.ts` — validation, CORS and Swagger bootstrap.
 
 ## Contributing
 

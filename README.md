@@ -1,51 +1,25 @@
 # NOdeSweep
 
-A personal project exploring `node_modules` storage analysis and cleanup for JavaScript/TypeScript projects.
+A personal Node.js dependency-storage management project built with NestJS, TypeScript, TypeORM and SQLite.
 
-## Current status
+## Implementation branch
 
-The repository currently contains a NestJS/TypeScript application scaffold. Its implemented endpoint is `GET /`, which returns `Hello World!`. The scanning, analysis, cleanup and dashboard functionality below is planned for the revamp.
+The backend implementation is on **[dev](https://github.com/prathibha97/NOdeSweep/tree/dev)**. The `main` source currently retains the initial NestJS scaffold.
 
-## Planned functionality
+The development branch contains filesystem scanning and disk-usage measurement, project discovery, dependency-analysis code, cleanup jobs with a dry-run option, persisted job/results records and dashboard API endpoints. A React frontend is planned.
 
-- Find projects and their `node_modules` directories.
-- Report disk usage and large dependency folders.
-- Explore duplicate-dependency analysis.
-- Add explicit confirmation before cleanup operations.
-- Build a dashboard for reviewing scan results.
+See the **[development README](https://github.com/prathibha97/NOdeSweep/blob/dev/README.md)** for current scope, setup, API routes and limitations.
 
-These are project goals, not currently available API endpoints. A database and React frontend are not yet implemented.
-
-## Stack
-
-- NestJS 10 and TypeScript.
-- Node.js with the Nest Express platform.
-- ESLint, Prettier and Jest configuration from the starter.
-
-## Run locally
+## Get the implementation
 
 ```sh
-git clone https://github.com/prathibha97/NOdeSweep.git
+git clone --branch dev https://github.com/prathibha97/NOdeSweep.git
 cd NOdeSweep
 npm install
 npm run dev
 ```
 
-The current server listens on [localhost:3000](http://localhost:3000). `src/main.ts` currently fixes the port at 3000.
-
-## Available scripts
-
-- `npm run dev` — start in watch mode.
-- `npm run build` — compile the NestJS application.
-- `npm run start:prod` — run the compiled application.
-
-Test tooling is configured, but the inspected tree has no test files; automated coverage is still to be added. No application execution was performed during this documentation update.
-
-## Structure
-
-- `src/main.ts` — bootstrap and port.
-- `src/app.module.ts` — root module.
-- `src/app.controller.ts` and `src/app.service.ts` — starter endpoint.
+Use the development README before exercising filesystem operations. Cleanup endpoints can delete directories; reviewing the code and explicitly setting `dryRun: true` is necessary when evaluating cleanup behavior. No cleanup jobs or application runtime checks were performed for this documentation update.
 
 ## Contributing
 

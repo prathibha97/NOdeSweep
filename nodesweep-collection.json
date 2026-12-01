@@ -34,7 +34,7 @@
                 }
               }
             },
-            "description": "Creates a new scan job and starts scanning the specified directories for node_modules folders.\n\n**Request Body:**\n- `basePaths` (array): Directories to scan\n- `includeNodeModules` (boolean, optional): Whether to scan inside node_modules directories (default: false)\n- `includeGitFolders` (boolean, optional): Whether to scan inside .git directories (default: false)\n\n**Response:**\nReturns the created scan job object with an ID that can be used to track progress."
+            "description": "Creates a new scan job and starts scanning the specified directories for node_modules folders.\n\n**Request Body:**\n- `basePaths` (array): Directories to scan\n- `includeNodeModules` (boolean, optional): Reserved option; currently unused (node_modules folders are measured, not traversed for discovery)\n- `includeGitFolders` (boolean, optional): Whether to scan inside .git directories (default: false)\n\n**Response:**\nReturns the created scan job object with an ID that can be used to track progress."
           }
         },
         {
@@ -235,6 +235,36 @@
             },
             "description": "Auto-detects NodeJS projects in a specified directory by looking for package.json files.\n\n**Request Body:**\n- `basePath` (string): Directory to scan for NodeJS projects\n\n**Response:**\nReturns an array of detected projects."
           }
+        },
+        {
+          "name": "Pick Local Folder",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/projects/pick-folder",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", "pick-folder"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "description": "Opens the native directory picker on the API host. Local callers/origins only. 200: {path: absolute path} on selection; {path:null} on cancel. 409: a picker is already open. 403: non-local request. 503: native helper unavailable. macOS uses the system folder chooser; Windows uses FolderBrowserDialog; Linux requires Zenity or KDialog. No discovery, uploads or deletions occur until a subsequent action."
+          }
+        },
+        {
+          "name": "Paginated Projects",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/projects/page?page=1&pageSize=10&search=&sort=size",
+            "description": "Active projects with database pagination. sort=size|name|recent. page>=1, pageSize=1..100. Search matches literal name/path text. Returns items,total,page,pageSize,totalPages and filtered summary(storage,largest,unscanned). Invalid input:400; empty results:page1,totalPages1; out-of-range pages clamp."
+          }
         }
       ]
     },
@@ -266,7 +296,7 @@
                 }
               }
             },
-            "description": "Creates a new cleanup job to remove node_modules directories.\n\n**Request Body:**\n- `strategy` (string): Cleanup strategy ('all', 'unused', 'older-than', 'specific')\n- `targetPaths` (array): Directories to target for cleanup\n- `olderThanDays` (number, optional): For 'older-than' strategy, number of days threshold\n- `dryRun` (boolean, optional): If true, simulates cleanup without actually deleting files (default: false)\n\n**Response:**\nReturns the created cleanup job object with an ID that can be used to track progress."
+            "description": "Creates a new cleanup job to remove node_modules directories.\n\n**Request Body:**\n- `strategy` (string): Cleanup strategy ('all', 'unused', 'older-than', 'specific')\n- `targetPaths` (array): Directories to target for cleanup\n- `olderThanDays` (number, optional): For 'older-than' strategy, number of days threshold\n- `dryRun` (boolean, optional): If true, simulates cleanup without actually deleting files (default: true)\n\n**Response:**\nReturns the created cleanup job object with an ID that can be used to track progress."
           }
         },
         {
@@ -386,6 +416,14 @@
           }
         }
       ]
+    },
+    {
+      "name": "Paginated Activity",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/activity?page=1&pageSize=10&kind=all&status=all",
+        "description": "Combined scan/cleanup job stream, newest first. kind=all|scan|cleanup. status=all|pending|active|completed|failed. page>=1,pageSize=1..100. Returns items,total,page,pageSize,totalPages. Paging happens before job hydration."
+      }
     }
   ],
   "event": [
@@ -407,7 +445,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:3000",
+      "value": "http://localhost:3001",
       "type": "string",
       "description": "Base URL for the NOdeSweep API"
     },
